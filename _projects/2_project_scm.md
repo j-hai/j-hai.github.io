@@ -18,14 +18,14 @@ The synthetic control method enables researchers to estimate causal effects by c
 
 Version 1.2-0 is the development version on GitHub; install it with `remotes::install_github("j-hai/Synth")` (CRAN currently has 1.1-10). It adds a substantial set of user-facing features:
 
-- **Built-in inference.** `synth_inference()` returns a conformal-style or parametric band around the synthetic counterfactual, as a quick summary of pre-treatment fit. Both bands tend to be too narrow: in simulations with no effect, nominal 90% bands covered 71 to 84% of post-treatment outcomes. For inference, use the placebo tests: `synth_placebos()` plus `synth_mspe_test()` give the canonical Abadie–Diamond–Hainmueller (2010) placebo p-value in two calls.
+- **Built-in inference.** `synth_inference()` returns a conformal-style or parametric band around the synthetic counterfactual, as a quick summary of pre-treatment fit. The conformal band has exact coverage if the gaps are exchangeable across pre- and post-treatment periods, for example when the weights do not depend on the pre-treatment outcomes. Because `synth()` fits the weights to the pre-treatment period, this holds only approximately, and better with many pre-treatment periods relative to donors. With few periods the bands are too narrow: in simulations with no effect, nominal 90% bands covered 71 to 84% of post-treatment outcomes. For inference in that case, use the placebo tests: `synth_placebos()` plus `synth_mspe_test()` give the canonical Abadie–Diamond–Hainmueller (2010) placebo p-value in two calls.
 - **Ergonomic data prep.** `synth_data()` is a one-line wrapper around `dataprep()` for the common case (panel + treated unit + treatment date + auto-controls).
 - **Alternative QP backends.** Optional `quadopt = "cvxr"` (CVXR + CLARABEL) and `quadopt = "torch"` (Frank-Wolfe simplex LS via the `torch` package, with CPU/CUDA/MPS support). Both live in `Suggests:` — no required dependency.
 - **`ggplot2` support.** `autoplot()` methods on the inference and placebo objects produce publication-quality figures.
 - **Cross-platform parallel placebos.** `parallel = TRUE` does the right thing on Windows (PSOCK cluster) and unix-likes (forks).
 - **Two vignettes.** `vignette("synth-quickstart")` for a 5-minute intro and `vignette("inference")` for the inference deep dive on the Proposition 99 example. A GitHub install includes them only with `remotes::install_github("j-hai/Synth", build_vignettes = TRUE)`, which needs `knitr`, `rmarkdown`, and pandoc.
 - **Fixes and renames (October 2026).** `dataprep()` labels now follow the data when controls or periods are given out of order, `predictors.op` is applied to control units as well as the treated unit (results change only for operators other than `"mean"`), and invalid operators stop with a clear message. The placebo functions are now `synth_placebos()`, `synth_mspe_test()`, and `synth_mspe_plot()`, with a `plot()` method; the old names (`generate_placebos()` etc.) clashed with `SCtools`.
-- **Fixes (December 2026).** When you supply the V weights with `custom.v` (or use a single predictor), `synth()` now computes the donor weights more precisely, so results with `custom.v` can change. Default results are unchanged. `path.plot(Z.plot = TRUE)` drew the treated and synthetic lines the wrong way round relative to its legend. The documentation of `synth_inference()` no longer claims exact coverage.
+- **Fixes (December 2026).** When you supply the V weights with `custom.v` (or use a single predictor), `synth()` now computes the donor weights more precisely, so results with `custom.v` can change. Default results are unchanged. `path.plot(Z.plot = TRUE)` drew the treated and synthetic lines the wrong way round relative to its legend. The documentation of `synth_inference()` now states when the bands are valid.
 
 ### Worked example: California's Proposition 99
 
@@ -67,7 +67,7 @@ The synthetic California puts about 90% of weight on Utah, Nevada, Montana, and 
     </div>
 </div>
 <div class="caption">
-    California versus its synthetic control after Proposition 99, with the nominal 90% conformal-style band from <code>synth_inference()</code>. The band summarizes pre-treatment fit and tends to be too narrow.
+    California versus its synthetic control after Proposition 99, with the nominal 90% conformal-style band from <code>synth_inference()</code>. With 38 donors and 19 pre-treatment years, bands of this kind tend to be too narrow.
 </div>
 
 <div class="row">

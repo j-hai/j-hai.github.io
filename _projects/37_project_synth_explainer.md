@@ -194,11 +194,14 @@ combination. That isn't fatal but is worth flagging.
   placebo distribution. Distribution-free; widely used.
 - **Conformal-style band**
   (`synth_inference(method = "conformal")`, new in `Synth 1.2-0`): a
-  constant-width band from the ranks of the pre-period residuals. Use it
-  as a summary of pre-treatment fit, not as a formal interval. The
-  residuals come from the periods the weights were fitted to, so the band
-  tends to be too narrow: in simulations with no effect, nominal 90%
-  bands covered 71 to 84% of post-treatment outcomes.
+  constant-width band from the ranks of the pre-period residuals. It has
+  exact coverage if the gaps are exchangeable across pre- and
+  post-treatment periods, for example when the weights do not depend on
+  the pre-treatment outcomes. Because `synth()` fits the weights to the
+  pre-treatment period, this holds only approximately, and better with
+  many pre-treatment periods relative to donors. With few periods the
+  band is too narrow: in simulations with no effect, nominal 90% bands
+  covered 71 to 84% of post-treatment outcomes.
 - **CFPT prediction intervals** (`scpi` package on CRAN, separate
   from `Synth`): period-varying intervals decomposing in-sample
   uncertainty about the weights and out-of-sample residual
