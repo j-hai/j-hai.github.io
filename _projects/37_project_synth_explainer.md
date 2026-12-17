@@ -130,7 +130,7 @@ pl   <- synth_placebos(fit, dp)
 test <- synth_mspe_test(pl)  # one-sided p-value = 0.026
 
 # 4. Plots
-autoplot(inf)                          # 90% conformal band
+autoplot(inf)                          # nominal 90% band
 autoplot(pl, mspe_threshold = 5)       # placebo gaps
 ```
 
@@ -186,18 +186,19 @@ If a single donor carries almost all the weight, the synthetic
 control is closer to a one-to-one match than a true convex
 combination. That isn't fatal but is worth flagging.
 
-**3. Inference.** Three options, in order of how strong the
-distributional assumptions are:
+**3. Inference.** Three options:
 
 - **Placebo / MSPE-ratio test** (`synth_mspe_test()` in R; `synth_runner`
   in Stata): rerun synth on each donor as if it had been treated,
   rank the actual treated unit's post/pre MSPE ratio against the
   placebo distribution. Distribution-free; widely used.
-- **Split-conformal prediction band**
-  (`synth_inference(method = "conformal")`, new in `Synth 1.2-0`): finite-sample valid
-  prediction intervals around the synthetic counterfactual under
-  exchangeability of pre-period residuals. Constant-width band; no
-  parametric residual model.
+- **Conformal-style band**
+  (`synth_inference(method = "conformal")`, new in `Synth 1.2-0`): a
+  constant-width band from the ranks of the pre-period residuals. Use it
+  as a summary of pre-treatment fit, not as a formal interval. The
+  residuals come from the periods the weights were fitted to, so the band
+  tends to be too narrow: in simulations with no effect, nominal 90%
+  bands covered 71 to 84% of post-treatment outcomes.
 - **CFPT prediction intervals** (`scpi` package on CRAN, separate
   from `Synth`): period-varying intervals decomposing in-sample
   uncertainty about the weights and out-of-sample residual
@@ -216,8 +217,8 @@ When reporting a synthetic-control estimate, include at least:
 - the predictors and pre-treatment windows used to choose weights;
 - pre-treatment fit (RMSPE or MSPE) and a path/gap plot;
 - donor weights, especially any dominant donor;
-- placebo/MSPE-ratio or interval-based inference for the post-period
-  gap.
+- placebo/MSPE-ratio inference or prediction intervals (e.g. from
+  `scpi`) for the post-period gap.
 
 ## Choosing among synthetic-control variants
 
@@ -259,7 +260,7 @@ many treated units with a clear pre-period → `synthdid`.
   earlier or interpret accordingly.
 - **Reading too much into single-period gaps.** SCM estimates are
   noisy period by period. Look at the cumulative or average
-  post-period gap, ideally with a placebo p-value or conformal band.
+  post-period gap, ideally with a placebo p-value.
 - **Multiple treated units fit one at a time.** If you have several
   treated units (different states adopting a policy in different
   years), fitting `synth` one at a time and averaging is _not_ the
@@ -295,10 +296,6 @@ Synthetic controls are not magic. They struggle when:
   package for synthetic control methods in comparative case
   studies](https://www.jstatsoft.org/article/view/v042i13).
   _Journal of Statistical Software_, 42(13), 1–17.
-- Chernozhukov, V., Wuthrich, K., and Zhu, Y. (2021). An exact and
-  robust conformal inference method for counterfactual and synthetic
-  controls. _Journal of the American Statistical Association_,
-  116(536), 1849–1864.
 
 ## See also
 
@@ -306,8 +303,8 @@ Synthetic controls are not magic. They struggle when:
   — package landing page with the latest release notes and the
   Proposition 99 worked example.
 - `vignette("synth-quickstart", package = "Synth")` — five-minute intro.
-- `vignette("inference", package = "Synth")` — split-conformal
-  intervals + placebo machinery on the Proposition 99 example.
+- `vignette("inference", package = "Synth")` — descriptive bands
+  and placebo machinery on the Proposition 99 example.
   Both vignettes come with a GitHub install only if you add
   `build_vignettes = TRUE` to `install_github()` (needs `knitr`,
   `rmarkdown`, and pandoc).

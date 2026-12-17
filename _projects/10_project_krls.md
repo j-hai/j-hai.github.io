@@ -18,7 +18,7 @@ We argue that KRLS is particularly well-suited for social science applications b
 
 **Source on GitHub:** [j-hai/KRLS](https://github.com/j-hai/KRLS) (R package) · [j-hai/krls-stata](https://github.com/j-hai/krls-stata) (Stata routine).
 
-#### Latest R version: 1.7-3 (December 2026, on GitHub)
+#### Latest R version: 1.7-3 (December 2026, on CRAN)
 
 Versions 1.7-2 and 1.7-3 fix three bugs in the R package:
 
@@ -32,10 +32,10 @@ Versions 1.7-2 and 1.7-3 fix three bugs in the R package:
   marginal effects. Fits without `cat_columns` were not affected.
 
 Coefficients, fitted values, and the chosen $\lambda$ from `krls()` are unchanged.
-CRAN currently has version 1.7-1. To install the latest version from GitHub:
+To install or update from CRAN:
 
 ```r
-remotes::install_github("j-hai/KRLS")
+install.packages("KRLS")
 ```
 
 See the [full change log](https://github.com/j-hai/KRLS/blob/main/NEWS.md).

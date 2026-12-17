@@ -18,13 +18,14 @@ The synthetic control method enables researchers to estimate causal effects by c
 
 Version 1.2-0 is the development version on GitHub; install it with `remotes::install_github("j-hai/Synth")` (CRAN currently has 1.1-10). It adds a substantial set of user-facing features:
 
-- **Built-in inference.** `synth_inference()` returns split-conformal (Chernozhukov–Wuthrich–Zhu 2021) or parametric prediction intervals around the synthetic counterfactual. `synth_placebos()` plus `synth_mspe_test()` give the canonical Abadie–Diamond–Hainmueller (2010) placebo p-value in two calls.
+- **Built-in inference.** `synth_inference()` returns a conformal-style or parametric band around the synthetic counterfactual, as a quick summary of pre-treatment fit. Both bands tend to be too narrow: in simulations with no effect, nominal 90% bands covered 71 to 84% of post-treatment outcomes. For inference, use the placebo tests: `synth_placebos()` plus `synth_mspe_test()` give the canonical Abadie–Diamond–Hainmueller (2010) placebo p-value in two calls.
 - **Ergonomic data prep.** `synth_data()` is a one-line wrapper around `dataprep()` for the common case (panel + treated unit + treatment date + auto-controls).
 - **Alternative QP backends.** Optional `quadopt = "cvxr"` (CVXR + CLARABEL) and `quadopt = "torch"` (Frank-Wolfe simplex LS via the `torch` package, with CPU/CUDA/MPS support). Both live in `Suggests:` — no required dependency.
 - **`ggplot2` support.** `autoplot()` methods on the inference and placebo objects produce publication-quality figures.
 - **Cross-platform parallel placebos.** `parallel = TRUE` does the right thing on Windows (PSOCK cluster) and unix-likes (forks).
 - **Two vignettes.** `vignette("synth-quickstart")` for a 5-minute intro and `vignette("inference")` for the inference deep dive on the Proposition 99 example. A GitHub install includes them only with `remotes::install_github("j-hai/Synth", build_vignettes = TRUE)`, which needs `knitr`, `rmarkdown`, and pandoc.
 - **Fixes and renames (October 2026).** `dataprep()` labels now follow the data when controls or periods are given out of order, `predictors.op` is applied to control units as well as the treated unit (results change only for operators other than `"mean"`), and invalid operators stop with a clear message. The placebo functions are now `synth_placebos()`, `synth_mspe_test()`, and `synth_mspe_plot()`, with a `plot()` method; the old names (`generate_placebos()` etc.) clashed with `SCtools`.
+- **Fixes (December 2026).** When you supply the V weights with `custom.v` (or use a single predictor), `synth()` now computes the donor weights more precisely, so results with `custom.v` can change. Default results are unchanged. `path.plot(Z.plot = TRUE)` drew the treated and synthetic lines the wrong way round relative to its legend. The documentation of `synth_inference()` no longer claims exact coverage.
 
 ### Worked example: California's Proposition 99
 
@@ -54,7 +55,7 @@ inf  <- synth_inference(fit, dp, method = "conformal", alpha = 0.10)
 pl   <- synth_placebos(fit, dp)
 test <- synth_mspe_test(pl)  # one-sided p-value = 0.026
 
-autoplot(inf)                # 90% conformal band
+autoplot(inf)                # nominal 90% band
 autoplot(pl, mspe_threshold = 5)  # placebo overlay
 ```
 
@@ -62,11 +63,11 @@ The synthetic California puts about 90% of weight on Utah, Nevada, Montana, and 
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/synth_conformal_california.png" title="California synthetic control with 90% conformal band" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid loading="eager" path="assets/img/synth_conformal_california.png" title="California synthetic control with nominal 90% band" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
 <div class="caption">
-    California versus its synthetic control after Proposition 99, with the 90% split-conformal band from <code>synth_inference()</code>.
+    California versus its synthetic control after Proposition 99, with the nominal 90% conformal-style band from <code>synth_inference()</code>. The band summarizes pre-treatment fit and tends to be too narrow.
 </div>
 
 <div class="row">
@@ -81,6 +82,12 @@ The synthetic California puts about 90% of weight on Utah, Nevada, Montana, and 
 The current CRAN release (1.1-10, April 2026) addressed `quadopt = "LowRankQP"` fail-fast, the missing-data check in `dataprep()`, quieter defaults, and a `path.plot()` y-axis fix for negative-valued series.
 
 The Stata routine was likewise updated in April 2026 to version 0.0.8 with **native Apple Silicon support** (the optimizer plugin now ships an arm64 Mach-O slice; previously it failed to load on M-series Macs running Stata 17+ natively), portable C source that compiles cleanly on macOS / Linux / Windows, and typo / version-declaration cleanup.
+
+Version 0.0.9 of the Stata routine (December 2026, on GitHub; SSC currently has 0.0.8) computes the synthetic outcome path and the predictor balance table from the unrounded donor weights. Earlier versions first rounded the weights to three decimals, so the stored path could differ slightly from the reported fit. The unrounded weights are also returned in `e(W_weights_full)`.
+
+```stata
+net install synth, from(https://raw.githubusercontent.com/j-hai/synth-stata/main/s/) replace
+```
 
 ---
 

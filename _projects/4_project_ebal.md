@@ -180,6 +180,27 @@ The DID + ebal estimate **+2181** (95% bootstrap CI [+414, +3857]) brackets the 
     Mean earnings trajectories by group and year. The blue solid line is the NSW treated; the red dashed line is the raw PSID controls (huge level offset, classic Lalonde "bias"); the green solid line is the ebal-reweighted PSID controls. The DID estimate compares the 1974→1978 change between treated and ebal-weighted controls; the small remaining gap in 1975 is the placebo test.
 </div>
 
+## Bug fixes (December 2026)
+
+**R package, version 0.3-1 (on GitHub).** CRAN currently has version 0.2.1, which does not have these fixes yet.
+
+- **`norm.constant`.** With a small value such as `norm.constant = 1` and the default tolerance, `ebalance()` could report convergence without balancing the covariates. If you set `norm.constant` below the number of treated units, please re-run your analysis. `norm.constant` now only rescales the weights. Results with the default setting are unchanged.
+- **`getsquares()`.** With two or more non-binary covariates, the names of the squared terms were in reverse order. The values, and weights computed from them, were correct.
+
+```r
+remotes::install_github("j-hai/ebal")
+```
+
+**Stata routine, version 1.5.6 (on GitHub).** SSC currently has version 1.5.5.
+
+- **Base weights with `manualtargets()`.** `basewt()` had no effect when used together with `manualtargets()`. If you combined the two, for example to calibrate survey weights, please re-run `ebalance`. Balancing a control group to a treatment group with `basewt()` was correct.
+- **`e(lambdas)`** is now in units of the covariates. The balancing weights themselves were correct.
+- **`targets(2)` and `targets(3)`** no longer stop with an error for covariates with many distinct values.
+
+```stata
+net install ebalance, from(https://raw.githubusercontent.com/j-hai/ebal-stata/main/e/) replace
+```
+
 ## What's new in `ebal` 0.3-0 (May 2026)
 
 - **ATT / ATE / ATC estimands** via the new `estimand` argument on `ebalance()`. `weights(fit)` returns the right length-`n` vector for each.
