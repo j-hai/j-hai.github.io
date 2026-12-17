@@ -18,7 +18,7 @@ We argue that KRLS is particularly well-suited for social science applications b
 
 **Source on GitHub:** [j-hai/KRLS](https://github.com/j-hai/KRLS) (R package) · [j-hai/krls-stata](https://github.com/j-hai/krls-stata) (Stata routine).
 
-#### Latest version: 1.7-3 (December 2026, on GitHub)
+#### Latest R version: 1.7-3 (December 2026, on GitHub)
 
 Versions 1.7-2 and 1.7-3 fix three bugs in the R package:
 
@@ -39,6 +39,27 @@ remotes::install_github("j-hai/KRLS")
 ```
 
 See the [full change log](https://github.com/j-hai/KRLS/blob/main/NEWS.md).
+
+#### Latest Stata version: 1.04 (December 2026, on GitHub)
+
+This release fixes two bugs in the Stata routine:
+
+- **Predictions after sorting.** In earlier versions, `kpredict` gave wrong fitted
+  values, standard errors, and residuals if the data were re-sorted after running
+  `krls`. If you sorted your data between the two commands, please re-run
+  `kpredict`. Results were correct if the row order had not changed.
+- **Leave-one-out loss.** `e(Looloss)` is now on the correct scale, so it differs
+  from the values reported by earlier versions.
+
+`kpredict` also accepts `if` conditions now. Coefficients, marginal effects,
+standard errors, and the chosen $\lambda$ from `krls` are unchanged. SSC currently has
+version 1.03. To install the latest version from GitHub:
+
+```stata
+net install krls, from(https://raw.githubusercontent.com/j-hai/krls-stata/main/k/) replace
+```
+
+See the [full change log](https://github.com/j-hai/krls-stata/blob/main/NEWS.md).
 
 #### Development in 2026
 
@@ -80,7 +101,7 @@ The 1.0-0 → 1.4-0 base also includes a formula interface, broom
 methods (`tidy`, `glance`, `augment`), and `autoplot()` integration
 for ggplot2.
 
-The Stata routine was likewise updated to version 1.03 in April 2026 — bug fixes (stray-apostrophe parse glitch on the `svcov()` option path, dead options, the `kpredict` syntax declaration), a `version 11` → `version 13` bump, and a performance pass that vectorized the pairwise-distance helpers via the BLAS identity `‖x_i − x_j‖² = ‖x_i‖² + ‖x_j‖² − 2 x_iᵀx_j` (~1.2–1.3× faster across n = 100…600). No numerical changes; verified byte-for-byte against the 1.01 baseline. Source on [GitHub](https://github.com/j-hai/krls-stata).
+The Stata routine was updated to version 1.03 in April 2026 — bug fixes (stray-apostrophe parse glitch on the `svcov()` option path, dead options, the `kpredict` syntax declaration), a `version 11` → `version 13` bump, and a performance pass that vectorized the pairwise-distance helpers via the BLAS identity `‖x_i − x_j‖² = ‖x_i‖² + ‖x_j‖² − 2 x_iᵀx_j` (~1.2–1.3× faster across n = 100…600). No numerical changes; verified byte-for-byte against the 1.01 baseline. Source on [GitHub](https://github.com/j-hai/krls-stata).
 
 #### Resources:
 
