@@ -18,13 +18,40 @@ We argue that KRLS is particularly well-suited for social science applications b
 
 **Source on GitHub:** [j-hai/KRLS](https://github.com/j-hai/KRLS) (R package) · [j-hai/krls-stata](https://github.com/j-hai/krls-stata) (Stata routine).
 
-The R package has seen substantial development in May 2026, building toward
-the next CRAN release. The headline change is **scalability**: KRLS now offers
-an explicit Nyström approximation that pushes the practical ceiling from
+#### Latest version: 1.7-3 (December 2026, on GitHub)
+
+Versions 1.7-2 and 1.7-3 fix three bugs in the R package:
+
+- **Predictions.** `predict()` now uses the correct kernel after linear and
+  polynomial fits. Predictions from the default Gaussian kernel were not affected.
+- **Leave-one-out loss.** `Looe`, and `loo_mse` in `glance()`, are now on the
+  correct scale, so they differ from the values reported by earlier versions.
+- **Effects with `cat_columns`.** The effect of a two-level variable could be
+  reported under the wrong name or with the wrong sign. If you used `cat_columns`
+  with a two-level variable in versions 1.7-0 to 1.7-2, please re-run your
+  marginal effects. Fits without `cat_columns` were not affected.
+
+Coefficients, fitted values, and the chosen $\lambda$ from `krls()` are unchanged.
+CRAN currently has version 1.7-1. To install the latest version from GitHub:
+
+```r
+remotes::install_github("j-hai/KRLS")
+```
+
+See the [full change log](https://github.com/j-hai/KRLS/blob/main/NEWS.md).
+
+#### Development in 2026
+
+The R package saw substantial development in 2026. The headline change is
+**scalability**: KRLS now offers an explicit Nyström approximation that pushes the practical ceiling from
 ~5,000 rows well into the tens of thousands. Source on [GitHub](https://github.com/j-hai/KRLS).
 
-Key new features since the last CRAN release:
+Key new features since version 1.1-0:
 
+- **`cat_columns` and a new default bandwidth (1.7-0).** Categorical predictors
+  can be declared and are one-hot encoded on a scale comparable to the continuous
+  predictors. The default `sigma` is now chosen to maximize the variance of the
+  kernel matrix's off-diagonal entries.
 - **`approx = "nystrom"` (1.4-0).** A low-rank landmark approximation that
   replaces the full $n \times n$ kernel with an $m$-dimensional feature map.
   Time becomes $O(n m^2 + m^3)$ and memory $O(n m)$, so fits that were
